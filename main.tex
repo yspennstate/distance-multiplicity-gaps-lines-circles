@@ -1,0 +1,300 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+
+\title[Distance multiplicity gaps on lines and circles]{Distance multiplicity gaps on lines and circles}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Edmond J. Safra Campus, Givat Ram, Jerusalem 9190401, Israel}
+\email{yspennstate@gmail.com}
+
+\date{December 1, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For a finite planar set determining at least two distinct positive distances, let $\gap(P)$ be the difference between the largest and second-largest distance multiplicities (counting unordered pairs). We determine the exact maximum of $\gap(P)$ across all collinear sets and all cocircular sets. On a line, the maximum is $L(3) = 1$ and $L(n) = \floor{n/2} - 1$ for every $n \ge 4$, with unique extremal graph structure $P_4 \sqcup (m - 2)P_2$ for even $n = 2m \ge 6$. On a circle, the maximum is $C(3) = 1$, $C(4) = C(5) = 2$, and $C(n) = n - 3$ when $3 \mid n$ or $n - 4$ otherwise for $n \ge 6$, controlled by $2\pi/3$-rotation orbits for $n \ge 9$. Excluding inscribed equilateral triangles lowers the exact circular maximum to $C_0(n) = \floor{n/2}$ for all $n \ge 3$, achieved by rotated squares. Exact algebraic witnesses in $\Q$ and $\Q(\sqrt{3})$ accompany all bounds.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+For a finite set $P \subset \R^2$ of $n$ distinct points and any $r > 0$, let
+\[
+f_P(r) = \#\bigl\{\{x, y\} \subset P : \|x - y\| = r\bigr\}
+\]
+count unordered pairs at distance $r$. List the multiplicities of all represented distances in nonincreasing order as $a_1(P) \ge a_2(P) \ge \cdots$ (keeping ties distinct when different distances share the same multiplicity). Call $P$ \emph{admissible} if it determines at least two distinct distances, and define its top-two multiplicity gap by
+\[
+\gap(P) = a_1(P) - a_2(P).
+\]
+Equilateral triangles are therefore excluded at $n = 3$, whereas every planar set with $n \ge 4$ is admissible because no four points in $\R^2$ are pairwise equidistant.
+
+Write $G(n)$ for the maximum of $\gap(P)$ over all admissible $n$-point sets in $\R^2$, and write $L(n)$, $C(n)$, and $C_0(n)$ for the corresponding maxima restricted respectively to collinear sets, cocircular sets, and cocircular sets containing no equilateral triangle. Clemen, Dumitrescu, and Liu~\cite[Theorem~1.9 and Corollary~1.10]{CDL} proved $G(n) = \Omega(n\log n)$ and asked whether $G(n) \ge n^{1 + c/\log\log n}$ holds; a subsequent public report~\cite{Report} (with commit-pinned formalization~\cite{Formal}) announced such a superlinear lower bound. On the upper side, rescaling the most frequent distance to $1$ transfers the classical unit-distance theorem of Spencer, Szemer\'edi, and Trotter~\cite{SST} to $G(n) = O(n^{4/3})$, and a recent power-saving unit-distance preprint~\cite[Theorem~1.1]{PowerSaving} states $O(n^\beta)$ for an absolute $\beta < 4/3$. Thus the asymptotic order of $G(n)$ remains open.
+
+Using the notation summarized in Table~\ref{tab:notation}, we determine the exact values and extremal structures of the three one-dimensional restrictions $L(n)$, $C(n)$, and $C_0(n)$ for every $n \ge 3$, together with the planar boundary values $G(3) = 1$ and $G(4) = 4$:
+\begin{enumerate}
+\item \emph{Collinear maximum and extremal structure} (Section~\ref{sec:line}): $L(3) = 1$ and $L(n) = \floor{n/2} - 1$ for $n \ge 4$, attained by explicit lacunary integer chains with unique even-order structure $P_4 \sqcup (m - 2)P_2$ for $n = 2m \ge 6$ (Theorem~\ref{thm:line}).
+\item \emph{Cocircular maximum and equilateral-orbit rigidity} (Section~\ref{sec:circle}): $C(3) = 1$, $C(4) = C(5) = 2$, and for $n \ge 6$, $C(n) = n - 3$ if $3 \mid n$ and $n - 4$ otherwise, achieved via finite-avoidance rational base points in $\Q(\sqrt{3})$ with unique $2\pi/3$-orbit structure for $n \ge 9$ (Theorem~\ref{thm:circle}).
+\item \emph{Equilateral-free circle regime and planar boundary} (Sections~\ref{sec:square}--\ref{sec:planar}): forbidding equilateral triangles drops the circular maximum sharply to $C_0(n) = \floor{n/2}$ for all $n \ge 3$, realized by $\pi/2$-rotated rational squares (Theorem~\ref{thm:trianglefree}), and we verify $G(3) = 1, G(4) = 4$ (Theorem~\ref{thm:small}).
+\end{enumerate}
+
+Intuitively, on a line the winning distance graph decomposes into disjoint arithmetic chains where every interior chain edge forces a second distance $2r$, capping the gap near $n/2$. On a circle, almost every chord angle similarly forces degree-$2$ vertices to spawn a competing doubled-angle chord---with the sole exception of the equilateral angle $2\pi/3$, whose doubled chord wraps back onto itself and lets full equilateral orbits boost the gap all the way to $n - 3$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Principal notation used throughout the paper.}
+\label{tab:notation}
+\begin{tabular}{@{}p{.22\textwidth}p{.71\textwidth}@{}}
+\toprule
+Symbol & Meaning \\ \midrule
+$P, n, f_P(r)$ & Finite planar set of size $n$ and count of unordered pairs in $P$ at distance $r > 0$. \\
+$a_1(P), a_2(P), \gap(P)$ & Largest and second-largest distance multiplicities, and $\gap(P) = a_1(P) - a_2(P)$. \\
+$G(n), L(n), C(n), C_0(n)$ & Maxima of $\gap(P)$ over planar, collinear, cocircular, and equilateral-free cocircular sets. \\
+$\ell_i, c, k$ & Component chain lengths, total component count, and nontrivial component count on a line. \\
+$W, R, \theta$ & Count of degree-$2$ vertices in a circular distance graph, circle radius, and central angle. \\
+$p, q, s$ & Numbers of $3$-point, $2$-point, and $1$-point orbits under rotation by $2\pi/3$. \\
+$u(t)$ & Rational unit-circle parametrization $((1 - t^2)/(1 + t^2),\, 2t/(1 + t^2))$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact gap on a line}\label{sec:line}
+
+\begin{theorem}[Collinear multiplicity gap]\label{thm:line}
+For admissible collinear sets,
+\[
+L(3) = 1, \qquad L(n) = \floor{n/2} - 1 \quad (n \ge 4).
+\]
+If $n = 2m \ge 6$ and a collinear set $P$ attains $\gap(P) = m - 1$, then the distance graph of its most frequent distance consists of one $4$-vertex path and $m - 2$ disjoint $2$-vertex paths, with no isolated vertices.
+\end{theorem}
+
+Identify the line with $\R$. For a represented distance $r > 0$, the graph joining pairs $\{x, x + r\} \subset P$ is a vertex-disjoint union of $c$ finite arithmetic chains of lengths $\ell_1, \dots, \ell_c$, of which $k$ have length at least $2$.
+
+\begin{lemma}[Arithmetic-chain lower bounds]\label{lem:chain}
+If $M = f_P(r)$, then
+\[
+M = n - c, \qquad f_P(2r) \ge \sum_{i=1}^c \max(\ell_i - 2, 0) = M - k.
+\]
+Moreover, any two distinct chains of lengths $u$ and $v$ determine a distance different from $r$ with multiplicity at least $\min(u, v)$.
+\end{lemma}
+
+\begin{proof}
+Each chain of length $\ell_i$ has $\ell_i - 1$ edges and contributes $\max(\ell_i - 2, 0)$ pairs at distance $2r$, disjoint across components; summing yields $M = n - c$ and $M - \sum_i \max(\ell_i - 2, 0) = k$. If $a < b$ are the left endpoints of two distinct chains of lengths $u$ and $v$, then the $\min(u, v)$ pairs $\{a + j r, b + j r\}$ ($0 \le j < \min(u, v)$) are distinct and all have distance $b - a \neq r$ (since $b - a = r$ would merge the two chains).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:line}]
+Let $r$ achieve $M = a_1(P) = f_P(r)$ and set $B = a_2(P)$. By Lemma~\ref{lem:chain}, $\gap(P) = M - B \le M - f_P(2r) \le k \le \floor{n/2}$. For $n = 2m \ge 4$, if $\gap(P) \ge m$, then $k = m$, forcing $m$ disjoint $2$-vertex chains ($M = m$); since $m \ge 2$, Lemma~\ref{lem:chain} forces $B \ge 2$ and $\gap(P) \le m - 2$, a contradiction. For $n = 2m + 1 \ge 5$, $k = m$ forces either $m$ pairs plus one singleton or one triple plus $m - 1$ pairs, so $M \le m + 1$ and $B \ge 2$ (as $m \ge 2$), giving $\gap(P) \le m - 1$. At $n = 3$, three collinear points cannot be equidistant, so $L(3) \le 1$.
+
+Now assume $n = 2m \ge 6$ and $\gap(P) = m - 1$. Then $k \ge m - 1$; since $k = m$ yields gap at most $m - 2$, we have $k = m - 1$. Letting $s$ count isolated vertices, $M = m + 1 - s$ and $B = M - (m - 1) = 2 - s$. Because $k = m - 1 \ge 2$, Lemma~\ref{lem:chain} gives $B \ge 2$, forcing $s = 0$ and $B = 2$. Distributing the $2$ excess vertices across the $m - 1$ nontrivial chains produces either $P_4 \sqcup (m - 2)P_2$ or $P_3 \sqcup P_3 \sqcup (m - 3)P_2$; the latter forces $B \ge 3$ by Lemma~\ref{lem:chain}, leaving only $P_4 \sqcup (m - 2)P_2$.
+
+For attainment, set $\{0, 1, 2\}$ at $n = 3$ ($\gap = 1$). For $n \ge 4$, let $q = 4$ if $n$ is even and $q = 5$ if $n$ is odd, put $h = (n - q)/2$, and define
+\begin{equation}\label{eq:linewitness}
+A_n = \{0, 1, \dots, q - 1\} \cup \bigcup_{j=1}^h \{16^j,\, 16^j + 1\}.
+\end{equation}
+The positive origin differences among $\{0, 16, 16^2, \dots, 16^h\}$ are either $16^j$ or $16^i(16^{j-i} - 1)$ ($1 \le i < j$), which are pairwise distinct multiples of $16$ (the $16$-adic valuation identifies $i$, and the odd quotient identifies $j - i$). Every interblock distance lies within $4$ of its origin difference, so interblock distance bands are pairwise disjoint and strictly exceed all within-block distances ($\le 4$). Because at least one block in every pair has size $2$, each interblock distance occurs at most twice. Hence $f_{A_n}(1) = q - 1 + h$ and $a_2(A_n) = f_{A_n}(2) = q - 2 \ge 2$, giving $\gap(A_n) = h + 1 = \floor{n/2} - 1$.
+\end{proof}
+
+\section{Exact gap on a circle}\label{sec:circle}
+
+\begin{theorem}[Cocircular multiplicity gap]\label{thm:circle}
+For admissible sets lying on a circle, $C(3) = 1$, $C(4) = C(5) = 2$, and for every $n \ge 6$,
+\[
+C(n) =
+\begin{cases}
+n - 3, & 3 \mid n, \\
+n - 4, & 3 \nmid n.
+\end{cases}
+\]
+For every $n \ge 9$, any extremizer has the equilateral chord $\sqrt{3} R$ as its unique most frequent distance, has second-largest multiplicity $3$, and under $2\pi/3$-rotation consists of full $3$-point orbits plus (according to $n \bmod 3$) no partial orbit, one singleton, or one $2$-point orbit.
+\end{theorem}
+
+\begin{lemma}[Nonequilateral chord obstruction]\label{lem:wedge}
+On a circle of radius $R$, suppose a most frequent distance $r$ is neither the diameter $2R$ nor the equilateral chord $\sqrt{3} R$. Then $\gap(P) \le \floor{n/2}$. If $r = 2R$, then $\gap(P) \le \floor{n/2} - 1$. If $r \notin \{2R, \sqrt{3}R, \sqrt{2}R\}$ and $M = f_P(r)$, then
+\[
+\gap(P) \le \min(M - 1,\, n - M) \le \floor{(n - 1)/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+A diameter forms a matching, so $f_P(2R) \le \floor{n/2}$ and admissibility ($a_2(P) \ge 1$) gives $\gap(P) \le \floor{n/2} - 1$. For any nondiameter chord $r = 2R\sin(\theta/2)$ ($0 < \theta < \pi$), every vertex has degree at most $2$ in the distance-$r$ graph. Letting $W$ count degree-$2$ vertices, $2M = \sum_{x \in P} \deg(x) \le n + W$. The two neighbors of each degree-$2$ vertex are separated by $r' = 2R\sin\theta$, and $r' = r \iff 2\cos(\theta/2) = 1 \iff \theta = 2\pi/3$ (excluded). Each pair $\{u, v\}$ at distance $r'$ has at most two common neighbors at distance $r$, so $2 f_P(r') \ge W$. Hence $2(M - B) \le 2M - W \le n$, proving $\gap(P) \le \floor{n/2}$.
+
+To obtain the sharper bound, suppose two distinct points $x, y$ on the origin-centered circle of radius $R$ are both at distance $r$ from distinct points $u, v$ on the circle. Then $x \cdot u = x \cdot v = y \cdot u = y \cdot v = R^2 - r^2/2$, so $x - y \neq 0$ is orthogonal to both $u$ and $v$. In $\R^2$, this forces $u, v$ to be collinear and hence $v = -u$, yielding $R^2 - r^2/2 = 0$, i.e.\ $r = \sqrt{2} R$. Whenever $r \neq \sqrt{2} R$, each pair at distance $r'$ has at most one common neighbor on the circle, so $B \ge f_P(r') \ge W \ge 2M - n$; combining $M - B \le n - M$ with $M - B \le M - 1$ gives $\gap(P) \le \floor{(n - 1)/2}$.
+\end{proof}
+
+\begin{lemma}[Equilateral-orbit obstruction]\label{lem:orbits}
+For the equilateral chord $r = \sqrt{3} R$, let $p, q, s$ count $2\pi/3$-rotation orbits containing $3, 2, 1$ points of $P$, respectively. Then $n = 3p + 2q + s$ and $f_P(r) = 3p + q = n - q - s$. If $r$ is most frequent, then $a_2(P) \ge 3$ whenever $p \ge 2$, and $a_2(P) \ge 2$ whenever $p + q \ge 2$.
+\end{lemma}
+
+\begin{proof}
+Two circle points are at distance $\sqrt{3} R$ if and only if they belong to the same $2\pi/3$-rotation orbit, giving $f_P(r) = 3p + q = n - q - s$. Write $T$ for rotation by $2\pi/3$. Given two full orbits containing $a$ and $b$, the three pairs $\{T^j a, T^j b\}$ ($j = 0, 1, 2$) are distinct and share a common distance distinct from $r$, so $a_2(P) \ge 3$. Given two orbits of size at least $2$, choosing cyclic orientation puts $\{a, T a\}$ in the first and $\{b, T b\}$ in the second, producing two distinct pairs $\{a, b\}$ and $\{T a, T b\}$ at a common non-equilateral distance, so $a_2(P) \ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:circle}]
+For $n \ge 4$, Lemma~\ref{lem:wedge} bounds every nonequilateral winner by $\floor{n/2}$. For an equilateral winner, $p = 0$ gives $\gap(P) \le q - 1 \le \floor{n/2}$; $p = 1, q = 0$ gives $\gap(P) \le 2$; $p = 1, q \ge 1$ gives $\gap(P) \le (3 + q) - 2 = q + 1 \le \floor{(n - 1)/2}$; and $p \ge 2$ gives
+\begin{equation}\label{eq:defect}
+\gap(P) \le n - q - s - 3.
+\end{equation}
+Since $3 \nmid n$ forces $q + s \ge 1$, this proves the upper bounds for all $n \ge 3$ (at $n = 4, 5$, $p \ge 2$ is impossible, capping the gap at $2$; at $n = 3$, admissibility gives $C(3) \le 1$). Whenever $n \ge 9$, the formula for $C(n)$ strictly exceeds $\floor{n/2}$, forcing a unique equilateral winner with $p \ge 2$, $B = 3$, and $q + s = 0$ (if $3 \mid n$) or $q + s = 1$ (if $3 \nmid n$), which determines $(q, s)$ uniquely from $n \bmod 3$.
+
+For attainment on the unit circle, pick base angles $\alpha_1, \dots, \alpha_b$ inductively from the infinitely many rational unit-circle points
+\begin{equation}\label{eq:param}
+u(t) = \left(\frac{1 - t^2}{1 + t^2},\; \frac{2t}{1 + t^2}\right), \qquad t \in \{0, 1, 2, \dots\}.
+\end{equation}
+Between two full $2\pi/3$-orbits $i < j$, the $9$ squared interorbit distances fall into three classes $2 - 2\cos(\alpha_j - \alpha_i + 2\pi h/3)$ ($h = 0, 1, 2$), each of multiplicity $3$. Adding $\alpha_j$ inductively avoids coinciding with previous orbits, hitting squared distance $3$ or any previously used interorbit value, or collapsing two new classes $\cos(\alpha - \beta) = \cos(\alpha - \gamma)$ ($\beta \not\equiv \gamma \pmod{2\pi}$): each condition is a non-identically-zero trigonometric equation with finitely many solutions in $[0, 2\pi)$, so infinitely many rational $u(t)$ remain available at every step, producing coordinates in $\Q(\sqrt{3})$. Taking $p = \floor{n/3}$ full orbits plus $e = n - 3p \in \{0, 1, 2\}$ points of one additional orbit gives $f_P(\sqrt{3}) = 3p + \mathbf{1}_{e = 2}$ and $a_2(P) = 3$ for $n \ge 6$ (and $(3, 1, 1, 1)$ at $n = 4$, $(4, 2, 2, 2)$ at $n = 5$), attaining $C(n)$; at $n = 3$, $\{(1,0), (0,1), (-1,0)\}$ gives gap $1$.
+\end{proof}
+
+\section{Equilateral-free circles and planar boundary cases}\label{sec:square}
+
+\begin{theorem}[Equilateral-free circular maximum]\label{thm:trianglefree}
+For every $n \ge 3$, the maximum gap over admissible cocircular $n$-point sets containing no equilateral triangle is
+\[
+C_0(n) = \floor{n/2}.
+\]
+When $n$ is even, every extremizer has the square chord $\sqrt{2} R$ as a most frequent distance.
+\end{theorem}
+
+\begin{proof}
+For any nonequilateral winner, Lemma~\ref{lem:wedge} gives $\gap(P) \le \floor{n/2}$ (and $\le \floor{(n-1)/2} = n/2 - 1$ for even $n$ unless $r = \sqrt{2} R$). If $r = \sqrt{3} R$ wins, forbidding equilateral triangles forces $p = 0$, making the distance-$\sqrt{3} R$ graph a matching of size at most $\floor{n/2}$, so admissibility yields $\gap(P) \le \floor{n/2} - 1$.
+
+For attainment at $n = 4p + e \ge 4$ ($0 \le e \le 3$), repeat the inductive finite-avoidance construction of Theorem~\ref{thm:circle} using $\pi/2$-rotation orbits of rational base points~\eqref{eq:param} (so all points lie in $\Q^2$), keeping all four interorbit squared-distance classes $2 - 2\cos(\alpha_j - \alpha_i + h\pi/2)$ ($h = 0, 1, 2, 3$) distinct, pairwise disjoint across orbit pairs, and avoiding $\{2, 3, 4\}$. Taking $p$ full square orbits plus $e$ consecutive vertices of one extra orbit yields no squared distance $3$ (hence no equilateral triangle), square-chord multiplicity $M = 4p + \max(e - 1, 0)$, diameter multiplicity $D = 2p + \mathbf{1}_{e = 3}$, and every interorbit multiplicity at most $4$ (between full orbits) or $e$ (involving the partial orbit). Direct inspection shows $a_2(P) = D$ for all $p \ge 1$ and $0 \le e \le 3$, giving $M - D = \floor{n/2}$. At $n = 3$, three vertices of a square give gap $1$.
+\end{proof}
+
+\section{Planar boundary cases and exact verification}\label{sec:planar}
+
+\begin{theorem}[Small unrestricted planar values]\label{thm:small}
+Under admissibility, $G(3) = 1$ and $G(4) = 4$.
+\end{theorem}
+
+\begin{proof}
+At $n = 3$, admissibility excludes equilateral triangles, leaving at most two equal sides and $G(3) = 1$. At $n = 4$, two points at distance $r$ have only two common radius-$r$ intersections, separated by $\sqrt{3} r \neq r$, so no four planar points are pairwise equidistant; hence $a_1 \le 5$, $a_2 \ge 1$, and $G(4) \le 4$. The rhombus $\{(0,0), (1,0), (1/2, \sqrt{3}/2), (1/2, -\sqrt{3}/2)\}$ attains $(a_1, a_2) = (5, 1)$ and $\gap = 4$.
+\end{proof}
+
+Notice that $G(4) = 4 > C(4) = 2$, the $n = 12$ equilateral-orbit witness gives $C(12) = 9 > \floor{12/2} = 6$, and the $4$-vertex square gives $C_0(4) = 2 > \floor{3/2} = 1$, confirming that every exceptional angle and geometric hypothesis in Lemmas~\ref{lem:wedge}--\ref{lem:orbits} is sharp. Extending these one-dimensional bounds to the unrestricted planar problem $G(n)$ remains open because planar unit-distance graphs lack both chain decomposition and degree-$2$ constraints.
+
+The archived standard-library Python script \texttt{verify.py} uses exact arithmetic in $\Q$ and $\Q(\sqrt{3})$ (zero floating-point geometry) to recompute and validate \texttt{exact\_certificate.json} across $174$ exact witnesses covering all three classes for $3 \le n \le 60$ (excerpted in Table~\ref{tab:verify}), together with exhaustive checks over $32{,}752$ collinear subsets of $\{0, \dots, 15\}$, $32{,}182$ admissible subsets of regular $M$-gons ($3 \le M \le 14$), $99{,}095$ chain-length partitions ($3 \le n \le 36$), $52{,}187$ equilateral orbit types ($4 \le n \le 120$), and $29$ negative rejection checks.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Exact maxima $L(n)$ and $C(n)$ with attained leading multiplicities $(a_1, a_2)$ verified by \texttt{verify.py} for $3 \le n \le 18$.}
+\label{tab:verify}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $L(n)$ & $(a_1, a_2)_{\mathrm{line}}$ & $C(n)$ & $(a_1, a_2)_{\mathrm{circle}}$ \\ \midrule
+3 & 1 & $(2, 1)$ & 1 & $(2, 1)$ \\
+4 & 1 & $(3, 2)$ & 2 & $(3, 1)$ \\
+5 & 1 & $(4, 3)$ & 2 & $(4, 2)$ \\
+6 & 2 & $(4, 2)$ & 3 & $(6, 3)$ \\
+7 & 2 & $(5, 3)$ & 3 & $(6, 3)$ \\
+8 & 3 & $(5, 2)$ & 4 & $(7, 3)$ \\
+9 & 3 & $(6, 3)$ & 6 & $(9, 3)$ \\
+10 & 4 & $(6, 2)$ & 6 & $(9, 3)$ \\
+11 & 4 & $(7, 3)$ & 7 & $(10, 3)$ \\
+12 & 5 & $(7, 2)$ & 9 & $(12, 3)$ \\
+13 & 5 & $(8, 3)$ & 9 & $(12, 3)$ \\
+14 & 6 & $(8, 2)$ & 10 & $(13, 3)$ \\
+15 & 6 & $(9, 3)$ & 12 & $(15, 3)$ \\
+16 & 7 & $(9, 2)$ & 12 & $(15, 3)$ \\
+17 & 7 & $(10, 3)$ & 13 & $(16, 3)$ \\
+18 & 8 & $(10, 2)$ & 15 & $(18, 3)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Acknowledgements and funding}
+
+This paper builds on the distance-multiplicity gap problem formulated by F.~C.~Clemen, A.~Dumitrescu, and D.~Liu~\cite{CDL} and the classical unit-distance upper bound of J.~Spencer, E.~Szemer\'edi, and W.~T.~Trotter~\cite{SST}, alongside recent unrestricted lower- and upper-bound developments~\cite{Report,Formal,PowerSaving}. While the unrestricted superlinear lower bounds and unit-distance upper bounds are prior work~\cite{CDL,SST,Report}, the exact determination and extremal characterizations of the collinear gap $L(n)$ (Theorem~\ref{thm:line}), the cocircular gap $C(n)$ (Theorem~\ref{thm:circle}), the equilateral-free circular gap $C_0(n)$ (Theorem~\ref{thm:trianglefree}), and the algebraic $\Q(\sqrt{3})$ and $\Q$ witness families are new contributions of this work. Research, literature verification, and computational checks were carried out by multiple AI agents, including OpenAI Codex, Anthropic Claude, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+
+The companion Zenodo record and public repository
+\url{https://github.com/yspennstate/distance-multiplicity-gaps-lines-circles}
+archive the LaTeX source, exact JSON certificate (\texttt{exact\_certificate.json}), and standalone Python verification script (\texttt{verify.py}). No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+This paper builds on the prior work of the human mathematicians cited in the references (including~\cite{CDL,SST,PowerSaving}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 8 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.2), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 2.5 and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled primary-source literature checks, proof drafting, counterexample construction on small and boundary cases (such as the $n = 4$ rhombus, the $n = 12$ equilateral-orbit sharpness witness, the $4$-vertex square exception to Lemma~\ref{lem:wedge}, and $29$ negative rejection cases), and exact $\Q$ and $\Q(\sqrt{3})$ verification scripts (\texttt{verify.py}); fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes; and Anthropic Claude and Google Gemini sessions handled mathematical auditing, exposition rewriting, notation checks, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and invalid candidate claims (such as extrapolating linear circle bounds to the unrestricted planar problem or omitting the $\sqrt{2} R$ exception in Lemma~\ref{lem:wedge}) were discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources~\cite{CDL,SST,PowerSaving} and~\cite{Report,Formal}, verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed the standalone Python verification script (\texttt{verify.py}) using exact rational and $\Q(\sqrt{3})$ arithmetic (zero floating-point geometry) across 174 cases of exact algebraic witnesses ($3 \le n \le 60$), 32752 cases of collinear subsets, 32182 cases of regular-polygon subsets ($3 \le M \le 14$), 99095 cases of chain-length partitions ($n \le 36$), 52187 cases of equilateral orbit types ($n \le 120$), and 29 rejection checks, re-deriving load-bearing constants from scratch on small and boundary cases. No formal proof assistant was used for any proof in this paper. All finite checks serve strictly as numerical evidence and implementation validation and not as a proof of infinite statements. The LaTeX manuscript, tables, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open problems remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+
+\bibitem{CDL}
+F.~C.~Clemen, A.~Dumitrescu, and D.~Liu,
+\emph{On multiplicities of interpoint distances},
+Acta Math. Hungar. \textbf{177} (2025), 231--245,
+\href{https://doi.org/10.1007/s10474-025-01562-y}{doi:10.1007/s10474-025-01562-y}.
+
+\bibitem{SST}
+J.~Spencer, E.~Szemer\'edi, and W.~T.~Trotter,~Jr.,
+\emph{Unit distances in the Euclidean plane},
+in \emph{Graph Theory and Combinatorics} (B.~Bollob\'as, ed.), Academic Press, 1984, pp.~293--303.
+
+\bibitem{Report}
+Star Fleet Math,
+\emph{Superlinear lower bound for the top-two distance-multiplicity gap},
+public report, 2026,
+\url{https://www.starfleetmath.com/}.
+
+\bibitem{Formal}
+W.~J.~Blair et al.,
+\emph{FinalLowerBound.lean} (pinned source for \texttt{erdos959\_superlinear\_lower\_bound}),
+GitHub repository at commit \texttt{4f915a323443},
+\url{https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-959/Research/FinalLowerBound.lean}, 2026.
+
+\bibitem{PowerSaving}
+OpenAI,
+\emph{A power saving for planar unit distances},
+preprint, September 23, 2026,
+\url{https://github.com/openai/math/blob/main/preprints/A-power-saving-for-planar-unit-distances-September-23-2026/paper.pdf}.
+
+\bibitem{MathBrainRepo}
+Y.~Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit \texttt{44fc2652c52c},
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y.~Shmalo,
+\emph{Math Brain},
+Zenodo, \href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837},
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y.~Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit \texttt{adfee1819ee9},
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
