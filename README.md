@@ -1,6 +1,6 @@
 # Distance multiplicity gaps on lines and circles
 
-**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics, The Hebrew University of Jerusalem)
+**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Summary
 This repository contains the LaTeX manuscript, exact JSON certificate (`exact_certificate.json`), and standalone zero-dependency Python verification script (`verify.py`) determining the exact maximum top-two distance-multiplicity gap $\gap(P) = a_1(P) - a_2(P)$ on lines and circles:
