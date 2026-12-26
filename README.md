@@ -11,6 +11,6 @@ This repository contains the LaTeX manuscript, exact JSON certificate (`exact_ce
 3. **Equilateral-free circles:** $C_0(n) = \lfloor n/2 \rfloor$ for all $n \ge 3$, realized by rational $\pi/2$-rotated squares.
 
 ## Contents
-- `main.tex` / `main.pdf` — self-contained manuscript.
+- `main.tex` / [`main.pdf`](main.pdf) — self-contained manuscript.
 - `exact_certificate.json` — exact algebraic witnesses in $\mathbb{Q}$ and $\mathbb{Q}(\sqrt{3})$ for $3 \le n \le 60$.
 - `verify.py` — standalone standard-library exact verifier (`python verify.py`, `rc=0`).
